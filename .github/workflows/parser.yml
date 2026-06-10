@@ -29,11 +29,31 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Validate secrets
+        env:
+          SS_ID_FROM: ${{ secrets.SS_ID_FROM }}
+          SS_ID_FROM_T: ${{ secrets.SS_ID_FROM_T }}
+          SS_ID_TO: ${{ secrets.SS_ID_TO }}
+          SS_ID_TO_T: ${{ secrets.SS_ID_TO_T }}
+          SERVICE_ACCOUNT: ${{ secrets.SERVICE_ACCOUNT }}
+        run: |
+          missing=""
+          for name in SS_ID_FROM SS_ID_FROM_T SS_ID_TO SS_ID_TO_T SERVICE_ACCOUNT; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub secrets:$missing"
+            exit 1
+          fi
+          echo "All required secrets are set"
+
       - name: Run parser
         env:
           SS_ID_FROM: ${{ secrets.SS_ID_FROM }}
           SS_ID_FROM_T: ${{ secrets.SS_ID_FROM_T }}
           SS_ID_TO: ${{ secrets.SS_ID_TO }}
-          SS_ID_T_TO: ${{ secrets.SS_ID_T_TO }}
+          SS_ID_TO_T: ${{ secrets.SS_ID_TO_T }}
           SERVICE_ACCOUNT: ${{ secrets.SERVICE_ACCOUNT }}
         run: python main.py

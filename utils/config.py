@@ -28,6 +28,21 @@ def _require(name: str) -> str:
     return value
 
 
+def _require_any(*names: str) -> str:
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if value:
+            return value
+    raise RuntimeError(
+        f"Missing required environment variable (set one of): {', '.join(names)}"
+    )
+
+
+def _teacher_destination_id() -> str:
+    # GitHub secret is SS_ID_TO_T; SS_ID_T_TO kept as alias
+    return _require_any("SS_ID_TO_T", "SS_ID_T_TO")
+
+
 def load_service_account_info() -> dict:
     """Load Google service account JSON from env or local file."""
     raw = os.getenv("SERVICE_ACCOUNT", "").strip()
@@ -57,8 +72,41 @@ def get_spreadsheet_ids() -> dict[str, str]:
         "SS_ID_FROM": _require("SS_ID_FROM"),
         "SS_ID_FROM_T": _require("SS_ID_FROM_T"),
         "SS_ID_TO": _require("SS_ID_TO"),
-        "SS_ID_T_TO": _require("SS_ID_T_TO"),
+        "SS_ID_T_TO": _teacher_destination_id(),
     }
+
+
+REQUIRED_ENV_VARS = (
+    "SS_ID_FROM",
+    "SS_ID_FROM_T",
+    "SS_ID_TO",
+    "SS_ID_TO_T",
+)
+
+
+def validate_config() -> None:
+    """Validate all required settings before parsing starts."""
+    missing = [name for name in ("SS_ID_FROM", "SS_ID_FROM_T", "SS_ID_TO") if not os.getenv(name, "").strip()]
+    if not os.getenv("SS_ID_TO_T", "").strip() and not os.getenv("SS_ID_T_TO", "").strip():
+        missing.append("SS_ID_TO_T")
+
+    if missing:
+        raise RuntimeError(
+            "Missing required environment variables: "
+            + ", ".join(missing)
+            + ". Add them to GitHub Secrets or .env file."
+        )
+
+    try:
+        load_service_account_info()
+    except RuntimeError as error:
+        raise RuntimeError(f"Google credentials error: {error}") from error
+
+    logger = __import__("logging").getLogger(__name__)
+    logger.info(
+        "Config OK: spreadsheets=%s, service_account loaded",
+        ", ".join(REQUIRED_ENV_VARS),
+    )
 
 
 # Limits tuned for GitHub Actions (see readme.md for minute budget)

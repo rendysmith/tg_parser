@@ -18,7 +18,7 @@ Two parser modes run sequentially in one job:
 | Mode    | Source spreadsheet | Destination spreadsheet | Position label              |
 |---------|-------------------|-------------------------|-----------------------------|
 | main    | `SS_ID_FROM`      | `SS_ID_TO`              | Python developer (AI Engineer) |
-| teacher | `SS_ID_FROM_T`    | `SS_ID_T_TO`            | English teacher             |
+| teacher | `SS_ID_FROM_T`    | `SS_ID_TO_T`            | English teacher             |
 
 Sessions (5 Telegram accounts) are stored in the `sessions` sheet of `SS_ID_FROM`.
 
@@ -31,7 +31,7 @@ Add these in **Settings → Secrets and variables → Actions → Secrets**:
 | `SS_ID_FROM`       | Spreadsheet ID — main parser source              |
 | `SS_ID_FROM_T`     | Spreadsheet ID — teacher parser source           |
 | `SS_ID_TO`         | Spreadsheet ID — main parser destination         |
-| `SS_ID_T_TO`       | Spreadsheet ID — teacher parser destination      |
+| `SS_ID_TO_T`       | Spreadsheet ID — teacher parser destination      |
 | `SERVICE_ACCOUNT`  | Full JSON from `service_account.json` (one line) |
 
 ### SERVICE_ACCOUNT format

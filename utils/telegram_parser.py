@@ -10,11 +10,7 @@ import pyrogram.errors.exceptions.not_acceptable_406
 from pyrogram import Client
 from pyrogram.errors.exceptions.bad_request_400 import UserAlreadyParticipant
 
-from utils.config import (
-    PARSER_PAUSE_SECONDS,
-    SESSION_COOLDOWN_SECONDS,
-    get_spreadsheet_ids,
-)
+from utils.config import PARSER_PAUSE_SECONDS, SESSION_COOLDOWN_SECONDS, get_spreadsheet_ids, validate_config
 from utils.gs_editor import GConnect
 
 logger = logging.getLogger(__name__)
@@ -256,6 +252,9 @@ async def run_parser_logic(parser_type="main"):
 
 async def get_parser_data():
     logger.info("Run environment: GITHUB_ACTIONS=%s", os.getenv("GITHUB_ACTIONS", "false"))
+    validate_config()
+
+    errors = []
 
     try:
         logger.info("Starting main parser...")
@@ -263,6 +262,7 @@ async def get_parser_data():
         logger.info("Main parser finished")
     except Exception as e:
         logger.error("Main parser error: %s", e)
+        errors.append(str(e))
 
     logger.info("Waiting %s seconds between parsers...", PARSER_PAUSE_SECONDS)
     await asyncio.sleep(PARSER_PAUSE_SECONDS)
@@ -273,5 +273,9 @@ async def get_parser_data():
         logger.info("Teacher parser finished")
     except Exception as e:
         logger.error("Teacher parser error: %s", e)
+        errors.append(str(e))
+
+    if errors:
+        raise RuntimeError("; ".join(errors))
 
     logger.info("Parser cycle complete")

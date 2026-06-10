@@ -15,4 +15,8 @@ async def run():
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    try:
+        asyncio.run(run())
+    except Exception as error:
+        logging.error("Parser failed: %s", error)
+        sys.exit(1)
