@@ -111,4 +111,4 @@ def validate_config() -> None:
 
 # Limits tuned for GitHub Actions (see readme.md for minute budget)
 PARSER_PAUSE_SECONDS = int(os.getenv("PARSER_PAUSE_SECONDS", "120"))
-SESSION_COOLDOWN_SECONDS = int(os.getenv("SESSION_COOLDOWN_SECONDS", str(3600 * 24)))
+SESSION_COOLDOWN_SECONDS = int(os.getenv("SESSION_COOLDOWN_SECONDS", str(3600 * 12)))
